@@ -18,6 +18,8 @@ jobs:
       - name: Pre-install SDK
         timeout-minutes: 15
         run: |
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          export PATH=$JAVA_HOME/bin:$PATH
           export SDK=$HOME/.buildozer/android/platform/android-sdk
           mkdir -p $SDK/cmdline-tools
           cd $SDK/cmdline-tools
@@ -30,7 +32,8 @@ jobs:
       - name: Build APK
         timeout-minutes: 30
         run: |
-          export PATH=$HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0:$PATH
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          export PATH=$JAVA_HOME/bin:$HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0:$PATH
           buildozer android debug
       - uses: actions/upload-artifact@v4
         if: always()
