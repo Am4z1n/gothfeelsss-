@@ -8,18 +8,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: |
+      - name: Install system deps
+        run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev \
-            libssl-dev automake
-      - run: pip install buildozer cython==0.29.36
-      - run: |
-          yes | buildozer android debug || true
-          SDK=$HOME/.buildozer/android/platform/android-sdk
-          ls -la $SDK/build-tools || true
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool \
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
+            cmake libffi-dev libssl-dev automake
+      - name: Install buildozer
+        run: pip install buildozer cython==0.29.36
+      - name: Build APK
+        run: buildozer android debug
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: apk
           path: bin/*.apk
