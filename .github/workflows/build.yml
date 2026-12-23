@@ -17,6 +17,10 @@ jobs:
       - run: |
           pip install --upgrade pip
           pip install "cython==0.29.36" "buildozer==1.5.0"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
       - name: Pre-install SDK
         timeout-minutes: 15
         run: |
@@ -38,6 +42,7 @@ jobs:
         run: |
           export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
           export PATH=$JAVA_HOME/bin:$HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0:$PATH
+          export PIP_NO_BUILD_ISOLATION=1
           pip install "cython==0.29.36"
           buildozer android debug
       - uses: actions/upload-artifact@v4
