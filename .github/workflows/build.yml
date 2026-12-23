@@ -9,20 +9,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: |
+      - name: Install system deps
+        run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool \
             pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
             cmake libffi-dev libssl-dev automake
-      - run: |
+      - name: Install buildozer
+        run: |
           pip install --upgrade pip
           pip install "cython==0.29.36" "buildozer==1.5.0"
-      - uses: actions/cache@v4
+      - name: Cache buildozer
+        uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-${{ hashFiles('buildozer.spec') }}
-      - name: Pre-install SDK
-        timeout-minutes: 15
+          key: buildozer-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
+          restore-keys: |
+            buildozer-${{ hashFiles('buildozer.spec') }}-
+      - name: Install SDK
+        timeout-minutes: 20
         run: |
           export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
           export PATH=$JAVA_HOME/bin:$PATH
@@ -34,8 +39,8 @@ jobs:
           mv cmdline-tools latest
           ln -sf $SDK/cmdline-tools/latest/bin/sdkmanager $SDK/tools/bin/sdkmanager
           ln -sf $SDK/cmdline-tools/latest/bin/avdmanager $SDK/tools/bin/avdmanager
-          yes | $SDK/tools/bin/sdkmanager --licenses
-          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK \
+          printf 'y\ny\ny\ny\ny\n' | $SDK/tools/bin/sdkmanager --licenses
+          printf 'y\ny\n' | $SDK/tools/bin/sdkmanager --sdk_root=$SDK \
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       - name: Build APK
         timeout-minutes: 45
@@ -44,7 +49,14 @@ jobs:
           export PATH=$JAVA_HOME/bin:$HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0:$PATH
           export PIP_NO_BUILD_ISOLATION=1
           pip install "cython==0.29.36"
-          buildozer android debug
+          buildozer android debug 2>&1 | tee build.log
+      - name: Show errors
+        if: always()
+        run: |
+          echo "=== LAST 60 LINES ==="
+          tail -n 60 build.log || true
+          echo "=== ERRORS ==="
+          grep -n -iE "error|traceback|failed" build.log | tail -n 30 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
