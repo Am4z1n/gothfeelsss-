@@ -22,12 +22,15 @@ jobs:
           export PATH=$JAVA_HOME/bin:$PATH
           export SDK=$HOME/.buildozer/android/platform/android-sdk
           mkdir -p $SDK/cmdline-tools
+          mkdir -p $SDK/tools/bin
           cd $SDK/cmdline-tools
           curl -sSLo cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
           unzip -q cmdline-tools.zip
           mv cmdline-tools latest
-          printf 'y\ny\ny\ny\ny\n' | $SDK/cmdline-tools/latest/bin/sdkmanager --licenses
-          printf 'y\ny\n' | $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK \
+          ln -sf $SDK/cmdline-tools/latest/bin/sdkmanager $SDK/tools/bin/sdkmanager
+          ln -sf $SDK/cmdline-tools/latest/bin/avdmanager $SDK/tools/bin/avdmanager
+          printf 'y\ny\ny\ny\ny\n' | $SDK/tools/bin/sdkmanager --licenses
+          printf 'y\ny\n' | $SDK/tools/bin/sdkmanager --sdk_root=$SDK \
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       - name: Build APK
         timeout-minutes: 30
