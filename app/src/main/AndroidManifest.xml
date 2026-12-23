@@ -4,7 +4,6 @@
     <application
         android:allowBackup="true"
         android:label="@gothfeelsss"
-        android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.AppCompat.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
