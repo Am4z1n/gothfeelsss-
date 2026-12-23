@@ -9,12 +9,12 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Build APK
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: apk
           path: app/build/outputs/apk/debug/app-debug.apk
