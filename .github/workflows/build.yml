@@ -16,8 +16,11 @@ jobs:
             cmake libffi-dev libssl-dev automake
       - name: Install buildozer
         run: pip install buildozer cython==0.29.36
+      - name: Clean cache
+        run: rm -rf ~/.buildozer
       - name: Build APK
-        run: buildozer android debug
+        run: |
+          buildozer android debug
       - uses: actions/upload-artifact@v4
         with:
           name: apk
