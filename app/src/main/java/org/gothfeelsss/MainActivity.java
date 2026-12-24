@@ -1,4 +1,4 @@
-package org.gothfeelsss.deanon;
+package org.gothfeelsss;
 
 import android.animation.ValueAnimator;
 import android.app.Notification;
