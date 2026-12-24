@@ -10,7 +10,6 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -145,8 +144,8 @@ public class MainActivity extends AppCompatActivity {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        bg.setImageBitmap(BitmapFactory.decodeResource(getResources(), R.drawable.ic_launcher));
-        bg.setAlpha(0.16f);
+        bg.setImageResource(android.R.drawable.ic_menu_search);
+        bg.setAlpha(0.14f);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             bg.setRenderEffect(RenderEffect.createBlurEffect(28f, 28f, Shader.TileMode.CLAMP));
         }
@@ -948,7 +947,7 @@ public class MainActivity extends AppCompatActivity {
             Notification n = new Notification.Builder(this, "deanon")
                     .setContentTitle("Поиск завершён")
                     .setContentText(query)
-                    .setSmallIcon(R.drawable.ic_launcher)
+                    .setSmallIcon(android.R.drawable.ic_menu_search)
                     .setContentIntent(pi)
                     .build();
             if (nm != null) nm.notify(1, n);
